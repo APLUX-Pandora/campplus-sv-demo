@@ -9,7 +9,11 @@ On-device Chinese and English speaker verification and 192-dimensional speaker e
 
 Based on [CAMPPlus-SV-ZH-EN-16K](https://modelscope.cn/models/iic/speech_campplus_sv_zh_en_16k-common_advanced).
 
-**Demo recording:** reserved for a post-release recording.
+**Demo recording**
+
+https://github.com/user-attachments/assets/766cbea5-bdf0-44f2-af73-94f68d3c7447
+
+On-device walkthrough on QCS8550 (22 seconds). Previews two speech clips and runs 1:1 speaker verification, then previews the first and last speakers in the 1:N gallery and runs speaker identification.
 
 ## 1. Install
 
