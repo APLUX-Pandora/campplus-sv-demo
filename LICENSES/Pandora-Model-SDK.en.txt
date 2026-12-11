@@ -1,0 +1,18 @@
+APLUX Pandora Model & SDK License Agreement
+
+Copyright (c) 2026 APLUX. All rights reserved.
+
+This agreement governs the APLUX Pandora model adaptations, AIDEM-packaged model
+artifacts, and native SDK distribution provided in this repository.
+
+1. Scope: This agreement applies only to contributions APLUX is entitled to license.
+   Upstream models and third-party open-source components remain governed by their
+   respective original licenses listed in NOTICE and LICENSES/.
+2. Permitted Use: You may install, run, and integrate the SDK and packaged model
+   files on compatible Linux devices authorized with Aidlux LMS for evaluation and
+   application development in accordance with your APLUX agreement.
+3. Restrictions: You may not reverse-engineer, bypass, or strip AIDEM model
+   protection or Aidlux LMS authorization mechanisms, nor redistribute decrypted
+   model payloads.
+4. Warranty Disclaimer: THE SOFTWARE AND MODEL PACKAGES ARE PROVIDED "AS IS",
+   WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.

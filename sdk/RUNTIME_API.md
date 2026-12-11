@@ -1,0 +1,93 @@
+# Runtime
+
+`pandora_campplus_sv` · Hardware settings for advanced use: CPU affinity, QNN performance mode, QNN priority and NPU device.
+
+Most applications do not need this page. When you load a model without `runtime=`, or with `runtime=None`, the SDK applies the default settings below. Use a Runtime only to change those settings.
+
+## Defaults
+
+| Setting | Default |
+| --- | --- |
+| CPU affinity | `"default"`: the SDK's recommended CPUs for the detected SoC |
+| Performance mode | `"burst"` |
+| Priority | `"normal"` |
+| NPU device | `0` |
+
+The recommended CPUs are QCS8625: CPU 2, 3, 7 (`0x8c`); QCS8275: CPU 1, 2, 3 (`0x0e`); all other SoCs, including QCS8550 and QCS9075: CPU 5, 6, 7 (`0xe0`).
+
+## Options
+
+| Option | Values |
+| --- | --- |
+| `CpuOptions.affinity` | `"default"`, or a nonempty list of CPU IDs such as `[1, 2, 3]`. The CPUs must exist, be online and be allowed for the process. |
+| `CpuOptions.audio_affinity` | Optional (`None` or `"default"` inherits `affinity`), or a nonempty list of CPU IDs for host audio preprocessing. |
+| `CpuOptions.video_affinity` | Optional (`None` or `"default"` inherits `affinity`), or a nonempty list of CPU IDs for host video preprocessing. |
+| `CpuOptions.vision_affinity` | Optional (`None` or `"default"` inherits `affinity`), or a nonempty list of CPU IDs for host vision/image preprocessing. |
+| `QnnOptions.performance_mode` | One of the performance modes below. |
+| `QnnOptions.priority` | `"low"`, `"normal"`, `"normal_high"` or `"high"`. |
+| `QnnOptions.device_id` | An NPU device ID available on the target, for example `1` for the second NPU on QCS9075. |
+
+Invalid types or values raise an error when the Runtime is created. Unsupported settings, missing CPUs and unavailable devices raise an error; the SDK never ignores, narrows or replaces a setting silently. Settings are fixed for the lifetime of a Runtime.
+
+## Performance modes
+
+| Mode | RPC polling |
+| --- | --- |
+| `"burst"`, `"sustained_high_performance"`, `"high_performance"` | On |
+| `"balanced"`, `"low_balanced"` | Off |
+| `"high_power_saver"`, `"power_saver"`, `"low_power_saver"`, `"extreme_power_saver"` | Off |
+| `"system_settings"` | Off; the system manages performance |
+
+The modes are listed from highest performance to lowest power. The SDK applies the RPC settings recommended by QNN for each mode; they are not user options.
+
+## Supported by this SDK
+
+| Option | Supported values |
+| --- | --- |
+| `CpuOptions.affinity` | All values above (sets ONNX Runtime CPU intra-op threads and thread affinities) |
+| `CpuOptions.audio_affinity` | All values above (applied to audio decoding, resampling, and FBank extraction) |
+| `CpuOptions.video_affinity`, `CpuOptions.vision_affinity` | Validated by `Runtime`; unused by this audio-only model |
+| `QnnOptions.performance_mode` | All values above (power-saver modes disable ONNX Runtime thread spin-waiting) |
+| `QnnOptions.priority` | All values above |
+| `QnnOptions.device_id` | `0` only; CAM++ runs on CPU via ONNX Runtime and raises `CampplusSVError` for `device_id != 0` |
+
+## Usage
+
+```python
+from pandora_campplus_sv import SpeakerVerificationModel, Runtime, CpuOptions, QnnOptions
+
+with Runtime(cpu=CpuOptions(affinity=[1, 2, 3]),
+             qnn=QnnOptions(performance_mode="power_saver", device_id=0)) as runtime:
+    with SpeakerVerificationModel.from_pretrained("models", runtime=runtime) as model:
+        result = model.verify(
+            "examples/assets/speaker1_a_cn_16k.wav",
+            "examples/assets/speaker1_b_cn_16k.wav",
+        )
+        print(f"{result.score:.4f}", result.is_same)
+    print(runtime.status())
+```
+
+## Status
+
+`runtime.status()` returns a read-only snapshot of the settings submitted to the backend:
+
+| Field | Meaning |
+| --- | --- |
+| `soc_id` | Detected SoC ID, or `None` |
+| `cpu_affinity` | Requested affinity |
+| `cpu_mask` | Submitted CPU mask, such as `"0xe0"` |
+| `audio_cpu_affinity`, `audio_cpu_mask` | Audio preprocessing affinity and resolved CPU mask (equals `cpu_mask` when `"default"`) |
+| `video_cpu_affinity`, `video_cpu_mask` | Video preprocessing affinity and resolved CPU mask (equals `cpu_mask` when `"default"`) |
+| `vision_cpu_affinity`, `vision_cpu_mask` | Vision/image preprocessing affinity and resolved CPU mask (equals `cpu_mask` when `"default"`) |
+| `performance_mode`, `priority`, `device_id` | Submitted QNN settings |
+| `rpc_control_latency_us`, `rpc_polling_time_us` | Submitted RPC settings |
+
+## Lifecycle
+
+Without `runtime=`, each model owns its default Runtime and releases it on close. A Runtime you create can be shared by several models of this SDK in one process; each model keeps a reference. Finish requests and close streams first, then close the models, then close the Runtime. Closing the Runtime early does not invalidate loaded models. `close()` is safe to call twice.
+
+Run the NPU models of different Demos in separate processes.
+
+Note: CAM++ itself runs on CPU via ONNX Runtime and does not use the NPU.
+
+C applications use the same settings through [pandora_runtime.h](include/pandora_runtime.h); see the [C ABI](../docs/C_ABI.md).

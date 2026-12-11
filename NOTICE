@@ -1,0 +1,58 @@
+CAMPPlus-SV-ZH-EN-16K Demo & SDK
+Copyright (c) 2026 APLUX.
+
+This distribution incorporates or links against the following third-party components:
+
+1. CAM++ Speaker Verification Model (3D-Speaker / ModelScope)
+   Source: iic/speech_campplus_sv_zh_en_16k-common_advanced
+   License: Apache License 2.0 (LICENSES/Apache-2.0.txt)
+
+2. ONNX Runtime (libonnxruntime.so.1.23.2, v1.23.2)
+   Copyright (c) Microsoft Corporation
+   License: MIT License (LICENSES/MIT.txt)
+
+3. OpenSSL (statically linked)
+   Copyright (c) The OpenSSL Project Authors
+   License: Apache License 2.0 (LICENSES/Apache-2.0.txt)
+
+4. kaldi-native-fbank (1.23.3)
+   Copyright (c) Xiaomi Corporation / k2-fsa contributors
+   License: Apache License 2.0 (LICENSES/Apache-2.0.txt)
+
+5. KissFFT
+   Copyright (c) Mark Borgerding
+   License: BSD-3-Clause (LICENSES/BSD-3-Clause.txt)
+
+6. dr_libs (dr_wav, dr_flac, dr_mp3)
+   Copyright (c) David Reid
+   License: MIT-0 / Public Domain (LICENSES/MIT-0.txt)
+
+7. Pandora Runtime
+   Copyright (c) APLUX
+   License: Apache License 2.0 (LICENSES/Apache-2.0.txt)
+
+8. nlohmann/json (JSON for Modern C++, header-only compiled into libcampplus_sv.so)
+   Copyright (c) 2013-2022 Niels Lohmann
+   License: MIT License (LICENSES/MIT.txt)
+
+9. Bundled Sample Audio Clips — Chinese (examples/assets/speaker1_a_cn_16k.wav,
+   examples/assets/speaker1_b_cn_16k.wav, examples/assets/speaker2_a_cn_16k.wav)
+   Source: 3D-Speaker / ModelScope (iic/speech_campplus_sv_zh_en_16k-common_advanced)
+   License: Apache License 2.0 (LICENSES/Apache-2.0.txt)
+
+10. Bundled Sample Audio Clips — English (examples/assets/speaker3_a_en_16k.wav,
+    examples/assets/speaker4_a_en_16k.wav, examples/assets/speaker5_a_en_16k.wav,
+    examples/assets/speaker6_unregistered_en_16k.wav)
+    Source: LibriSpeech test-clean (OpenSLR SLR12; utterances 6930-75918-0000,
+    1320-122617-0003, 260-123288-0008, 3575-170457-0031; transcoded from FLAC
+    to 16 kHz 16-bit mono PCM WAV)
+    License: Creative Commons Attribution 4.0 International (LICENSES/CC-BY-4.0.txt)
+    See examples/assets/ATTRIBUTION.md for per-file attribution details.
+
+Runtime Python dependencies (installed separately via pip, not bundled in this repository):
+
+- numpy (BSD-3-Clause)
+- huggingface_hub (Apache License 2.0)
+- fastapi (MIT License)
+- uvicorn (BSD-3-Clause)
+- python-multipart (Apache License 2.0)

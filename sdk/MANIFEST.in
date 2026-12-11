@@ -1,0 +1,7 @@
+include SHA256SUMS
+include README.md
+include PYTHON_API.md
+include RUNTIME_API.md
+recursive-include include *.h
+recursive-include lib libcampplus_sv.so libonnxruntime.so*
+recursive-include wheels *.whl

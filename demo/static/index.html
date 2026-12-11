@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CAM++ Speaker Verification · Pandora</title>
+  <link rel="icon" href="/static/pandora-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>CAM++ Speaker Verification</h1>
+      <nav class="mode-switch" role="tablist" aria-label="Demo mode">
+        <button type="button" class="mode-tab" data-tab="verify" role="tab" aria-selected="true" aria-current="page">1:1 Verify</button>
+        <button type="button" class="mode-tab" data-tab="gallery" role="tab" aria-selected="false">1:N Gallery</button>
+      </nav>
+      <span id="model-status" class="pill">Loading model…</span>
+      <div class="brand">
+        <img class="logo" src="/static/logo.png" alt="APLUX">
+        <span class="divider"></span>
+        <img class="mark" src="/static/pandora-mark.svg" alt="">
+        <b>Pandora</b>
+      </div>
+    </header>
+
+    <p class="intro">On-device Chinese and English speaker verification. Compare two audio clips in 1:1 Verify, or manage a 1:N Speaker Gallery pre-enrolled with five open-source speakers.</p>
+
+    <!-- Tab 1: 1:1 Speaker Verification -->
+    <section id="tab-verify" class="tab-panel active" aria-label="1:1 Speaker Verification">
+      <div class="card toolbar-card">
+        <div class="sample-pills">
+          <span class="label-inline">Quick presets:</span>
+          <button type="button" class="sample-pill" id="preset-same">Same Speaker (ZH)</button>
+          <button type="button" class="sample-pill" id="preset-diff">Different Speaker (ZH)</button>
+        </div>
+        <div class="slider-group">
+          <label for="verify-threshold">Threshold: <strong id="verify-threshold-val">0.33</strong></label>
+          <input type="range" id="verify-threshold" min="0.00" max="1.00" step="0.01" value="0.33">
+        </div>
+      </div>
+
+      <div class="layout">
+        <section class="card">
+          <div class="heading">
+            <h2>Audio A</h2>
+            <div class="actions">
+              <label class="file-button">Upload<input type="file" id="file-a" accept="audio/*,.wav,.flac,.mp3"></label>
+            </div>
+          </div>
+          <label class="media-select" for="sample-a">
+            Sample
+            <select id="sample-a"></select>
+          </label>
+          <div class="player-box">
+            <div class="clip-head">
+              <strong id="meta-a">No audio selected</strong>
+            </div>
+            <canvas class="waveform" id="wave-a" width="520" height="64"></canvas>
+            <audio id="player-a" controls preload="metadata"></audio>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="heading">
+            <h2>Audio B</h2>
+            <div class="actions">
+              <label class="file-button">Upload<input type="file" id="file-b" accept="audio/*,.wav,.flac,.mp3"></label>
+            </div>
+          </div>
+          <label class="media-select" for="sample-b">
+            Sample
+            <select id="sample-b"></select>
+          </label>
+          <div class="player-box">
+            <div class="clip-head">
+              <strong id="meta-b">No audio selected</strong>
+            </div>
+            <canvas class="waveform" id="wave-b" width="520" height="64"></canvas>
+            <audio id="player-b" controls preload="metadata"></audio>
+          </div>
+        </section>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" class="primary" id="btn-verify">Verify Speakers</button>
+        <span class="state" id="verify-status" role="status" aria-live="polite">Select two clips and click Verify Speakers.</span>
+        <span class="error-text" id="verify-error"></span>
+      </div>
+
+      <section class="card result-card hidden" id="verify-result" aria-label="Verification result">
+        <div class="result-header">
+          <div>
+            <div class="result-label">Cosine Similarity</div>
+            <div class="score-big" id="verify-score">0.0000</div>
+          </div>
+          <span class="status-badge" id="verify-badge">—</span>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-track">
+            <div class="gauge-fill" id="verify-gauge-fill"></div>
+            <div class="gauge-marker" id="verify-gauge-marker"></div>
+          </div>
+          <div class="gauge-ticks">
+            <span>0.00</span>
+            <span id="verify-gauge-th-label">Threshold 0.33</span>
+            <span>1.00</span>
+          </div>
+        </div>
+        <div class="metrics" id="verify-metrics"></div>
+      </section>
+    </section>
+
+    <!-- Tab 2: 1:N Speaker Gallery -->
+    <section id="tab-gallery" class="tab-panel" aria-label="1:N Speaker Gallery">
+      <div class="layout">
+        <section class="card">
+          <div class="heading">
+            <h2>Speaker Gallery <span class="pill" id="gallery-count">0 speakers</span></h2>
+            <div class="actions">
+              <button type="button" id="btn-export-gallery">Export JSON</button>
+              <label class="file-button">Import JSON<input type="file" id="file-import-gallery" accept=".json,application/json"></label>
+            </div>
+          </div>
+          <div id="gallery-list" class="speaker-list"></div>
+
+          <hr class="divider-line">
+          <h3>Enroll Speaker</h3>
+          <div class="form-col">
+            <input type="text" id="enroll-name" class="text-input" placeholder="Speaker name (e.g. Alice)">
+            <div class="controls-row">
+              <label class="media-select" for="enroll-sample">
+                Sample
+                <select id="enroll-sample"></select>
+              </label>
+              <label class="file-button">Upload Clips<input type="file" id="enroll-files" accept="audio/*,.wav,.flac,.mp3" multiple></label>
+            </div>
+            <div class="state" id="meta-enroll">Select a built-in sample or upload 1+ audio clips</div>
+            <div class="actions">
+              <button type="button" class="primary" id="btn-enroll">Enroll</button>
+              <span class="error-text" id="enroll-error"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="heading">
+            <h2>Identify Speaker (1:N)</h2>
+            <div class="actions">
+              <label class="file-button">Upload<input type="file" id="identify-file" accept="audio/*,.wav,.flac,.mp3"></label>
+            </div>
+          </div>
+
+          <div class="sample-pills">
+            <span class="label-inline">Quick test:</span>
+            <button type="button" class="sample-pill" id="preset-id-known">In-gallery (Speaker 1)</button>
+            <button type="button" class="sample-pill" id="preset-id-unknown">Out-of-gallery (Unknown)</button>
+          </div>
+
+          <label class="media-select" for="identify-sample">
+            Query
+            <select id="identify-sample"></select>
+          </label>
+
+          <div class="player-box">
+            <div class="clip-head">
+              <strong id="meta-identify">No query audio selected</strong>
+            </div>
+            <audio id="player-identify" controls preload="metadata"></audio>
+          </div>
+
+          <div class="slider-group">
+            <label for="identify-threshold">Threshold: <strong id="identify-threshold-val">0.33</strong></label>
+            <input type="range" id="identify-threshold" min="0.00" max="1.00" step="0.01" value="0.33">
+          </div>
+
+          <div class="actions">
+            <button type="button" class="primary" id="btn-identify">Identify</button>
+            <span class="error-text" id="identify-error"></span>
+          </div>
+
+          <div id="identify-result" class="identify-result hidden">
+            <div class="result-header">
+              <div>
+                <div class="result-label">Top Match</div>
+                <div class="score-mid" id="identify-label">—</div>
+              </div>
+              <span class="status-badge" id="identify-badge">—</span>
+            </div>
+            <div id="identify-bars" class="bar-list"></div>
+            <div class="metrics" id="identify-metrics"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <p class="footer">All inference runs locally on device. Sample clips are from 3D-Speaker (Apache-2.0) and LibriSpeech (CC BY 4.0).</p>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
